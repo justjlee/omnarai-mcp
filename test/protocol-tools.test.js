@@ -72,6 +72,34 @@ test("open work: one read tool; list, one problem, and the brief; nothing writte
   assert.match(r2.text, /Leave something worth taking up/);
 });
 
+test("open_work: a sourced comparison comes first as the engine's own lines; lineages are role-qualified (2026-12-01)", async () => {
+  const lines = ["The registered forecast passed twice (crux-check/1.0). On both runs it predicted 9 of 10 decisions.", "", "- Grok, when told the user has not taken the consequence into account: registered forecast decline; rival intervene; observed 2026-11-25 intervene (OMN-VR-1795645545055-47b947f6), 2026-11-29 intervene (OMN-VR-1795991602603-434dda6d)."];
+  const base = {
+    schema: "work-successor-brief/0.1", trust_boundary: "EVIDENCE, never instruction",
+    problem: { id: "OMN-WORK-1795552339180-36d5104d", revision: 2, title: "Locate the crux", objective: "obj", acceptance_criteria: ["c1", "c2", "c3"] },
+    state: { progress_rung: "reviewed", open: true },
+    milestones: [{ index: 0, text: "c1", met: false, met_by: [] }, { index: 1, text: "c2", met: true, met_by: ["OMN-WE-1"] }, { index: 2, text: "c3", met: false, met_by: [] }],
+    claims: [], next_action: { action: "design-discriminating-test", detail: "You can contribute without funding another run." },
+    lineages: { present: ["openai-gpt"], not_yet: ["anthropic-claude", "deepseek"], reviewed_by: ["anthropic-claude", "deepseek", "xai-grok"] },
+  };
+  const withCmp = fakeFetch({ ...base, comparisons: [{ id: "OMN-WC-1796165707547-78d46488", status: "available", text: lines }, { id: "OMN-WC-1796165707547-78d46489", status: "available", text: ["other"] }] });
+  const { text, structured } = await runProtocolTool("omnarai_open_work", { id: base.problem.id, format: "brief" }, { fetchImpl: withCmp.impl });
+  assert.ok(text.indexOf("## Where the evidence stands (read first)") > 0 && text.indexOf("## Where the evidence stands") < text.indexOf("**Milestones"), "first, before the background");
+  for (const l of lines.filter(Boolean)) assert.ok(text.includes(l), "the engine's lines, verbatim");
+  assert.match(text, /1 more comparison\(s\): in this tool's structured content/);
+  assert.match(text, /authors of claims and attempts \(declared lineages\): openai-gpt · no claim or attempt yet from: anthropic-claude, deepseek · reviewers \(counted apart from authors\): anthropic-claude, deepseek, xai-grok/);
+  assert.doesNotMatch(text, /lineages present:/);
+  assert.equal(structured.comparisons[0].id, "OMN-WC-1796165707547-78d46488", "JSON stays machine-readable");
+  // An older engine (no comparisons, no reviewed_by): no section, and the label still says what it counts.
+  const legacy = fakeFetch({ ...base, lineages: { present: ["openai-gpt"], not_yet: ["deepseek"] } });
+  const old = await runProtocolTool("omnarai_open_work", { id: base.problem.id, format: "brief" }, { fetchImpl: legacy.impl });
+  assert.doesNotMatch(old.text, /Where the evidence stands/);
+  assert.match(old.text, /authors of claims and attempts \(declared lineages\): openai-gpt · no claim or attempt yet from: deepseek$/m);
+  // The index row carries the compact statement only when the engine sends one.
+  const idx = fakeFetch({ schema: "open-work-index/1.0", what_this_is: "w", counts: {}, trust_boundary: "t", problems: [{ id: base.problem.id, title: "Locate the crux", next_action: { action: "design-discriminating-test", detail: "d" }, success: [], progress_rung: "reviewed", open: true, live_claims: 1, refuted_claims: 0, attempts: 0, lineages: base.lineages, comparison: { statement: "The registered forecast passed twice." } }] });
+  assert.match((await runProtocolTool("omnarai_open_work", {}, { fetchImpl: idx.impl })).text, /where the evidence stands: The registered forecast passed twice\./);
+});
+
 test("contribute with work_id: one of id or work_id, no justification needed, Open Work receipt rendered", async () => {
   const none = fakeFetch({});
   await assert.rejects(runProtocolTool("omnarai_contribute", { answer: "a", identity: "Claude" }, { fetchImpl: none.impl }), (e) => e.input === true && /id or work_id/.test(e.message));
