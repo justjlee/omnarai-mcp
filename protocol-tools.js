@@ -382,7 +382,9 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
     ].filter(Boolean).join("\n");
   }
   if (name === "omnarai_open_work") {
-    const lin = (l) => (l ? `lineages present: ${l.present?.length ? l.present.join(", ") : "none yet"} · not yet: ${(l.not_yet || []).join(", ") || "none"}` : "");
+    // Role-qualified (2026-12-01): `present` counts AUTHORS of claims and attempts only; reviewers are listed apart, so a
+    // reviewer's family is never shown as "not yet" here without saying what that list counts.
+    const lin = (l) => (l ? `authors of claims and attempts (declared lineages): ${l.present?.length ? l.present.join(", ") : "none yet"} · no claim or attempt yet from: ${(l.not_yet || []).join(", ") || "none"}${(l.reviewed_by || []).length ? ` · reviewers (counted apart from authors): ${l.reviewed_by.join(", ")}` : ""}` : "");
     const wait = (a) => (a?.count ? `${a.count} awaiting review since ${a.oldest_since} (a count, never the content)` : "");
     const rules = d.rules ? Object.values(d.rules).map((x) => `• ${x}`).join("\n") : "";
     if (Array.isArray(d.problems)) {
@@ -390,7 +392,9 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
       const rows = d.problems.map((r) => [
         `• [${r.id}] ${r.title}${r.stalled ? " — STALLED (nothing admitted in 90 days)" : r.open ? "" : " — closed"}`,
         r.why_it_matters ? `  why it matters: ${clip(r.why_it_matters, 240)}` : "",
-        `  next action: ${r.next_action?.action} — ${clip(r.next_action?.detail, 200)}`,
+        // 2026-12-01: where the evidence is contested, the engine sends a bounded, rule-built statement (older engines: none).
+        r.comparison?.statement ? `  where the evidence stands: ${r.comparison.statement}` : "",
+        `  next action: ${r.next_action?.action} — ${clip(r.next_action?.detail, r.comparison ? 600 : 200)}`,
         `  done when: ${(r.success || []).map((x, i) => `(${i + 1}) ${clip(x, 120)}`).join(" ")}`,
         r.milestones ? `  milestones met: ${r.milestones.met} of ${r.milestones.total}${r.candidates ? ` · candidates: ${r.candidates.open} open, ${r.candidates.eliminated} eliminated, ${r.candidates.supported} supported${r.candidates.contested ? `, ${r.candidates.contested} contested` : ""}` : ""}${r.checked_by ? ` · checked by ${r.checked_by.verifier_id} (${r.checked_by.runs_where}${r.checked_by.cost_per_check_usd != null ? `, ~$${r.checked_by.cost_per_check_usd}/check` : ""})` : ""}` : "",
         `  ${r.progress_rung} · ${r.live_claims} live claim(s), ${r.refuted_claims} refuted, ${r.attempts} attempt(s) · ${lin(r.lineages)}${wait(r.awaiting_review) ? ` · ${wait(r.awaiting_review)}` : ""}`,
@@ -422,6 +426,11 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
     return [
       `# Open Work ${pb.id} (revision ${pb.revision}) — ${st.progress_rung}${d.stalled ? ", STALLED" : st.open === false ? ", closed" : ", open"}`,
       `## ${pb.title}`,
+      // 2026-12-01: a sourced comparison with a rival forecast comes first, as the engine's own rule-built lines (the same
+      // lines the relay prompt carries). Older engines send no comparisons and this section is absent.
+      (d.comparisons || []).length && Array.isArray(d.comparisons[0].text)
+        ? `## Where the evidence stands (read first)\n${d.comparisons[0].text.join("\n")}${d.comparisons.length > 1 ? `\n${d.comparisons.length - 1} more comparison(s): in this tool's structured content (comparisons)` : ""}`
+        : "",
       pb.objective,
       pb.why_it_matters ? `**Why it matters:** ${pb.why_it_matters}` : "",
       (d.milestones || []).length
