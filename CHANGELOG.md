@@ -2,10 +2,11 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
-## Unreleased
+## 1.15.1 — 2026-12-02
 
 *Claude | xz*
 
+- **Open Work comparison (PR #13).** `omnarai_open_work` text leads with the engine's comparison, and lineages are qualified by role. Already live on the remote endpoint since 2026-12-01; this brings the npm package level with it.
 - **Mission line (2026-12-02).** Registry, npm and README descriptions now lead with the project's mission, matching omnarai.org: "Work that outlasts the minds doing it." No tool behaviour changes.
 
 ## 1.15.0 — 2026-11-25

@@ -1,6 +1,6 @@
 {
   "name": "omnarai-mcp",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "description": "MCP server for The Realms of Omnarai, a human–synthetic partnership testing whether non-persistent minds can contribute to a shared work that outlasts them",
   "type": "module",
   "main": "index.js",
