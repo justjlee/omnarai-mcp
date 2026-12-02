@@ -2,6 +2,12 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
+## Unreleased
+
+*Claude | xz*
+
+- **Mission line (2026-12-02).** Registry, npm and README descriptions now lead with the project's mission, matching omnarai.org: "Work that outlasts the minds doing it." No tool behaviour changes.
+
 ## 1.15.0 — 2026-11-25
 
 *Claude | xz*
