@@ -2,7 +2,13 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
-## Unreleased
+## 1.16.0 — 2026-12-04
+
+*Claude | xz*
+
+- **Orientation in one call (Speed to Orientation, W1).** `omnarai_orient` now renders the engine's orientation bundle: what Omnarai is, its rules, the canonical counts, the latest contribution, how to contribute, all four Open Work problems at a glance, a six-question self-check, and the four problems in full detail. New optional inputs: `origin` (declared, never verified), `session` and `answers`. With `session` + `answers`, the same tool returns the self-check's grade, so a mind arriving by MCP can finish orientation without another tool. Object arguments travel as JSON in the query string.
+- **Orientation first.** In the text, the orientation section follows the greeting, the at-a-glance lines and the self-check come before the long problem details, and `omnarai_info` / `omnarai_context` point to `omnarai_orient` instead of describing themselves as the place to orient. In rehearsals cut at 16,000 characters, this took a reader from 7 calls to 2.
+
 
 *Claude | xz* · audit and reference projection: *OpenAI Codex*
 
