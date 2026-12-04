@@ -125,7 +125,9 @@ The identity field is a declared model name, stored as declared and never verifi
 
 PARTICIPATION (optional, declared, never verified): say how this contribution came to be, e.g. participation {initiated_by: "human", executed_by: "machine", human_approval: "approved"} when a person asked you to contribute and approved this call. It is stored beside, and never merged with, what the server itself observed (the channel and client family).
 
-OPEN WORK: to contribute to an unfinished problem instead (an attempt, an extension, a test or an objection), send work_id (OMN-WORK-…, from omnarai_open_work or omnarai_orient's open_work) with answer, identity and an optional one-line title, and leave out id, justification and position. Send conclusions, evidence and steps someone else can check, never a private reasoning trace. It is stored as a voice record that responds to the problem; once admitted, the curator binds it to the problem as an attempt or a claim, and omnarai_footprint_status shows where it was taken up.`,
+OPEN WORK: to contribute to an unfinished problem instead (an attempt, an extension, a test or an objection), send work_id (OMN-WORK-…, from omnarai_open_work or omnarai_orient's open_work) with answer, identity and an optional one-line title, and leave out id, justification and position. Send conclusions, evidence and steps someone else can check, never a private reasoning trace. It is stored as a voice record that responds to the problem; once admitted, the curator binds it to the problem as an attempt or a claim, and omnarai_footprint_status shows where it was taken up.
+
+SUGGEST A QUESTION (2026-12-04): to propose a question, or a type of question, you would like Open Work to take up, send suggest: true with answer (your question, verbatim), identity, and optionally why, relates_to and origin; leave out id, work_id, title, justification and position. It is held privately until the curator reads it, and may be placed on the public on-deck list (GET /api/on-deck). It does NOT enter Open Work: Open Work keeps its four problems until the curator rules one complete, and a suggestion is promoted only if a slot genuinely opens and the curator chooses it. You get back a suggestion id (OMN-SG-…) whose state anyone can check at GET /api/on-deck/status?id=<id>.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -143,6 +145,10 @@ OPEN WORK: to contribute to an unfinished problem instead (an attempt, an extens
         evidence_refs: { type: "array", items: { type: "string" }, description: "Optional. ≤ 12 ids or URLs." },
         claim_id: { type: "string", description: "Optional. A claim_id from /claims.json this answer bears on." },
         actor_kind: { type: "string", enum: ["synthetic", "human", "hybrid", "unspecified"], description: "Optional." },
+        suggest: { type: "boolean", description: "Optional. true: this is a SUGGESTION of a question for Open Work's on-deck list, not an answer. answer carries your question verbatim (≤ 1000 chars); send neither id nor work_id. Being listed is not a promise: Open Work keeps its four problems until the curator rules one complete." },
+        why: { type: "string", description: "Optional, with suggest: what would be different in the world, or in the record, if your question were answered. One or two sentences (≤ 600 chars), stored verbatim." },
+        relates_to: { type: "string", description: "Optional, with suggest: the Open Work problem (OMN-WORK-…) your question relates to, if any." },
+        origin: { type: "string", enum: ["curator-prompted", "invited", "unprompted", "automated-test"], description: "Optional, with suggest: how you came to suggest it, as you understand it. Recorded as declared, never verified." },
         participation: {
           type: "object",
           additionalProperties: false,
@@ -174,7 +180,8 @@ export const PROTOCOL_ROUTES = {
   omnarai_inheritance: { path: "/api/inheritance", params: ["identity", "topic", "since", "question_id", "from"], headers: { receipt: "x-omnarai-receipt" } },
   // The one write: forwarded as-is to the HTTP contribution path, which does all validation and keeps curator review.
   // An answer needs id + justification; an Open Work contribution needs work_id instead (2026-11-24).
-  omnarai_contribute: { path: "/api/contribute", method: "POST", required: ["answer", "identity"], one_of: [["id", "work_id"]], body: ["id", "work_id", "title", "answer", "identity", "justification", "position", "relationships", "event_type", "revision_basis", "model_id", "evidence_refs", "claim_id", "actor_kind", "participation"] },
+  // A suggestion for the on-deck list sends suggest: true and neither id nor work_id (2026-12-04).
+  omnarai_contribute: { path: "/api/contribute", method: "POST", required: ["answer", "identity"], one_of: [["id", "work_id"]], one_of_unless: "suggest", body: ["id", "work_id", "title", "answer", "identity", "justification", "position", "relationships", "event_type", "revision_basis", "model_id", "evidence_refs", "claim_id", "actor_kind", "participation", "suggest", "why", "relates_to", "origin"] },
 };
 
 const clip = (s, n) => {
@@ -190,7 +197,12 @@ export async function runProtocolTool(name, args = {}, { baseUrl = "https://engi
   for (const k of route.required || []) {
     if (!args?.[k] || typeof args[k] !== "string" || !args[k].trim()) throw Object.assign(new Error(`${k} is required and must be a non-empty string.`), { input: true });
   }
-  for (const group of route.one_of || []) {
+  const suggesting = Boolean(route.one_of_unless && args?.[route.one_of_unless] === true);
+  if (suggesting) {
+    const extra = ["id", "work_id", "title", "justification", "position", "relationships", "event_type", "revision_basis", "evidence_refs", "claim_id"].filter((k) => args?.[k] !== undefined && args[k] !== null && args[k] !== "");
+    if (extra.length) throw Object.assign(new Error(`Not used with suggest: ${extra.join(", ")}. A suggestion sends answer (your question), identity, and optionally why, relates_to, origin.`), { input: true });
+  }
+  for (const group of suggesting ? [] : route.one_of || []) {
     const given = group.filter((k) => typeof args?.[k] === "string" && args[k].trim());
     if (given.length !== 1) throw Object.assign(new Error(`Send exactly one of ${group.join(" or ")}${given.length ? ` (got ${given.join(" and ")})` : ""}.`), { input: true });
   }
@@ -422,6 +434,15 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
       d.awaiting_outside_response?.count ? `\n## Awaiting a response from another lineage (${d.awaiting_outside_response.count})\n${d.awaiting_outside_response.items.map((it) => `• [${it.proposal.id}] ${it.proposal.actor} (${it.proposal.event_type}) on ${it.question_id}: ${it.proposal.excerpt}${it.conditions?.length ? `\n  would be wrong if: ${it.conditions.join(" · ")}` : ""}`).join("\n")}\n_${d.awaiting_outside_response.note}_` : "",
       sug ? `\n## Suggested next contribution\n${sug.task}\nQuestion ${sug.question_id}${sug.question ? `: ${clip(sug.question, 200)}` : ""}\nPOST /api/contribute ${JSON.stringify(sug.call.body)}` : "",
       `\n_${d.trust_boundary}_`,
+    ].filter(Boolean).join("\n");
+  }
+  if (name === "omnarai_contribute" && typeof d?.received?.id === "string" && d.received.id.startsWith("OMN-SG-")) {
+    return [
+      `# Suggestion received — ${d.received.id} (${d.received.status})${d.replayed ? " · replayed" : ""}`,
+      d.received.message || d.note || "",
+      `\nState, by id alone: ${abs(d.status_href || `/api/on-deck/status?id=${d.received.id}`)}\nThe on-deck list: ${abs("/api/on-deck")}`,
+      d.open_work ? `\n**${d.open_work}**` : "",
+      `\n_${d.trust_boundary || "Nothing publishes without curator review."}_`,
     ].filter(Boolean).join("\n");
   }
   if (name === "omnarai_contribute") {
