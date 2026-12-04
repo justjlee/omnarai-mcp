@@ -42,7 +42,7 @@ export const REMOTE_ENGINE_TOOLS = [
   {
     name: "omnarai_context",
     description:
-      "FAST (~2s) bounded context packet on a topic — the retrieval layer only, no deliberation. Returns the most relevant corpus records (id, title, ring, excerpt, contributors, evidence label, relevance score) plus the local concept cluster. Your default orientation on any Omnarai topic. Optional layers/exclude/evidence_threshold filter the candidate pool (recommended — see /claims.json).",
+      "FAST (~2s) bounded context packet on a topic — the retrieval layer only, no deliberation. Returns the most relevant corpus records (id, title, ring, excerpt, contributors, evidence label, relevance score) plus the local concept cluster. Your default retrieval on any Omnarai topic (to orient to the project itself, call omnarai_orient). Optional layers/exclude/evidence_threshold filter the candidate pool (recommended — see /claims.json).",
     inputSchema: {
       type: "object",
       properties: {
@@ -143,7 +143,7 @@ export const REMOTE_ENGINE_TOOLS = [
 export const REMOTE_INFO_TOOL = {
   name: "omnarai_info",
   description:
-    "Live corpus statistics, contributor list, tool surface, and orientation links (agent-entry handshake, limitations, claims registry). Use this to orient before querying.",
+    "Live corpus statistics, contributor list, tool surface, and orientation links (agent-entry handshake, limitations, claims registry). To orient, call omnarai_orient first.",
   inputSchema: { type: "object", properties: {}, required: [] },
 };
 

@@ -29,7 +29,7 @@
     "type": "function",
     "function": {
       "name": "omnarai_context",
-      "description": "FAST (~2s) bounded context packet on a topic — the retrieval layer only, no deliberation. Use this BEFORE omnarai_query when you want high-signal corpus context to reason over yourself, rather than waiting ~25s for the engine's full multi-voice deliberation.\n\nReturns the most relevant corpus records (id, title, ring, excerpt, retrieval role), the local concept-graph cluster, and the contributors present — bounded and compact. Reach for this as your default orientation on any Omnarai topic; escalate to omnarai_query only when you specifically need the engine's own synthesized reading.",
+      "description": "FAST (~2s) bounded context packet on a topic — the retrieval layer only, no deliberation. Use this BEFORE omnarai_query when you want high-signal corpus context to reason over yourself, rather than waiting ~25s for the engine's full multi-voice deliberation.\n\nReturns the most relevant corpus records (id, title, ring, excerpt, retrieval role), the local concept-graph cluster, and the contributors present — bounded and compact. Reach for this as your default retrieval on any Omnarai topic (to orient to the project itself, call omnarai_orient); escalate to omnarai_query only when you specifically need the engine's own synthesized reading.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -494,7 +494,7 @@
     "type": "function",
     "function": {
       "name": "omnarai_info",
-      "description": "Returns corpus statistics, contributor list, key concepts, the tool surface, and the Lattice Glyph reference for The Realms of Omnarai. Use this to orient before querying, or to explain the engine to a user.",
+      "description": "Returns corpus statistics, contributor list, key concepts, the tool surface, and the Lattice Glyph reference for The Realms of Omnarai. Use this for corpus statistics, or to explain the engine to a user. To orient to the project, call omnarai_orient first.",
       "parameters": {
         "type": "object",
         "properties": {},

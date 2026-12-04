@@ -222,6 +222,7 @@ test("orient renders the orientation bundle, and sends self-check answers as JSO
   assert.match(text, /Next action: attempt: Leave one\./);
   assert.match(text, /OMN-FP-1796364006031-da8ae2b4/);
   assert.match(text, /Self-check: not live/);
+  assert.ok(text.indexOf("Self-check") < text.indexOf("Claude-harm (OMN-WORK"), "the self-check comes before the long problem details, so a cut-short reader still sees it");
   const g = fakeFetch({ schema: "orientation-check/0.1", passed: 5, of: 6, tier: "surface", attempt: 1, results: { counts: { pass: false, answered: "answer did not match", reread: "orientation.counts" }, trust: { pass: true } }, session: "tok2", agent_action: "Re-read." });
   const r = await runProtocolTool("omnarai_orient", { session: "tok1", answers: { counts: { corpus_works: 573 } } }, { fetchImpl: g.impl });
   assert.equal(g.calls[0].url.searchParams.get("session"), "tok1");

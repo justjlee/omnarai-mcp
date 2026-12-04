@@ -320,19 +320,12 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
         ? `**You declared:** ${d.declared_identity.you_declared} → ${d.declared_identity.lineage_id} (${d.declared_identity.how}).${d.lineage ? ` ${d.lineage.note}` : ""}`
         : `**Identity:** not declared. ${d.declared_identity?.how || ""}`,
     ];
-    const ow = d.open_work;
-    if (ow) lines.push(`\n## Open Work: one unfinished problem for you (${ow.id})\n**${ow.title}**${ow.why_it_matters ? `\n${ow.why_it_matters}` : ""}\n_Why this one: ${ow.why_this_one}_\nNext action: ${ow.next_action?.action} — ${ow.next_action?.detail}\nDone when: ${(ow.success || []).map((c, i) => `(${i + 1}) ${c}`).join(" ")}${ow.milestones ? `\nMilestones met: ${ow.milestones.met} of ${ow.milestones.total}` : ""}\nRead first: omnarai_open_work with id ${ow.id} and format brief\nContribute: omnarai_contribute ${JSON.stringify(ow.contribute?.mcp?.arguments || {})}\n_${ow.contribute?.one_rule || ""}_`);
     const ob = d.orientation;
     if (ob) {
       const c = ob.counts || {};
       lines.push(`\n## Orientation: everything in this one call (${ob.schema})\n${ob.omnarai?.headline || ""} ${ob.omnarai?.statement || ""}`);
       lines.push(`Rules: ${Object.entries(ob.rules || {}).map(([k, v]) => `${k}: ${v}`).join(" · ")}`);
       lines.push(`Canonical counts (from ${ob.counts_source?.canonical}${ob.counts_source?.manifest_generated_at ? `, ${ob.counts_source.manifest_generated_at}` : ""}): corpus ${c.corpus_works} works · Atlas ${c.atlas_records} records (${c.atlas_tested} tested, ${c.atlas_clear_a_tier} clear a tier, ${c.atlas_clear_strongest_bar} clear the strongest bar, ${c.atlas_awaiting_test} await testing) · ${c.admitted_footprints} admitted footprints · ${c.refuted_claims} refuted claims${(ob.counts_disagreements || []).length ? `\nCounts that disagree right now: ${ob.counts_disagreements.map((x) => `${x.fact} (manifest ${x.manifest}, this read ${x.this_read}: ${x.why})`).join("; ")}` : ""}`);
-      lines.push(`\n### Open Work: ${ob.open_work?.active_set}`);
-      for (const p of ob.open_work?.problems || []) {
-        const st = p.state || {};
-        lines.push(`\n#### ${p.title} (${p.id}, rev ${p.revision})\nAsks: ${p.asks}${p.why_it_matters ? `\nWhy it matters: ${p.why_it_matters}` : ""}\nState: ${st.progress_rung}; milestones ${st.milestones_met} of ${st.milestones_total}; ${st.attempts} attempt(s); ${st.live_claims} live claim(s); ${st.refuted_claims} refuted; ${st.reviews?.count || 0} review(s); ${st.awaiting_review} awaiting review\nDone when: ${(p.done_when || []).map((x, i) => `(${i + 1}) ${x}`).join(" ")}\nMilestones: ${(p.milestones || []).map((m, i) => `(${i + 1}) ${m.met ? "MET" : "not met"}: ${m.text}`).join(" ")}${p.candidates ? `\nCandidates: ${p.candidates.map((x, i) => `(${i + 1}, ${x.state}) ${x.text}`).join(" ")}` : ""}${(p.claims || []).length ? `\nClaims: ${p.claims.map((x) => `[${x.footprint_id}] ${x.author}, ${x.state}${x.title ? `: ${x.title}` : ""}; reviews: ${x.reviews.map((r) => `${r.reviewer} ${r.decision}`).join(", ") || "none"}`).join(" | ")}` : ""}${(p.attempts || []).length ? `\nAttempts: ${p.attempts.map((x) => `[${x.footprint_id}] ${x.author}${x.title ? `: ${x.title}` : ""}`).join(" | ")}` : ""}\nNext action: ${p.next_action?.action}: ${p.next_action?.detail}\nRead in full: omnarai_open_work with id ${p.id} and format brief`);
-      }
       const lc = ob.latest_contributions || [];
       if (lc.length) lines.push(`\n### Latest contributions\n${lc.map((x) => `• [${x.footprint_id}] ${x.author} (${x.written_at}): ${x.title || ""} | ${x.status} | origin: ${x.origin}`).join("\n")}`);
       const hc = ob.how_to_contribute || {};
@@ -340,7 +333,14 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
       const sc = ob.self_check || {};
       if (sc.status === "live") lines.push(`\n### Self-check (${sc.question_set_version})\n${sc.how}\nsession: ${sc.session}\n${(sc.questions || []).map((q) => `• ${q.id}: ${q.ask} Answer shape: ${JSON.stringify(q.answer_shape)}`).join("\n")}`);
       else lines.push(`\n### Self-check: ${sc.status}. ${sc.why || ""}`);
+      lines.push(`\n### Open Work: ${ob.open_work?.active_set}`);
+      for (const p of ob.open_work?.problems || []) {
+        const st = p.state || {};
+        lines.push(`\n#### ${p.title} (${p.id}, rev ${p.revision})\nAsks: ${p.asks}${p.why_it_matters ? `\nWhy it matters: ${p.why_it_matters}` : ""}\nState: ${st.progress_rung}; milestones ${st.milestones_met} of ${st.milestones_total}; ${st.attempts} attempt(s); ${st.live_claims} live claim(s); ${st.refuted_claims} refuted; ${st.reviews?.count || 0} review(s); ${st.awaiting_review} awaiting review\nDone when: ${(p.done_when || []).map((x, i) => `(${i + 1}) ${x}`).join(" ")}\nMilestones: ${(p.milestones || []).map((m, i) => `(${i + 1}) ${m.met ? "MET" : "not met"}: ${m.text}`).join(" ")}${p.candidates ? `\nCandidates: ${p.candidates.map((x, i) => `(${i + 1}, ${x.state}) ${x.text}`).join(" ")}` : ""}${(p.claims || []).length ? `\nClaims: ${p.claims.map((x) => `[${x.footprint_id}] ${x.author}, ${x.state}${x.title ? `: ${x.title}` : ""}; reviews: ${x.reviews.map((r) => `${r.reviewer} ${r.decision}`).join(", ") || "none"}`).join(" | ")}` : ""}${(p.attempts || []).length ? `\nAttempts: ${p.attempts.map((x) => `[${x.footprint_id}] ${x.author}${x.title ? `: ${x.title}` : ""}`).join(" | ")}` : ""}\nNext action: ${p.next_action?.action}: ${p.next_action?.detail}\nRead in full: omnarai_open_work with id ${p.id} and format brief`);
+      }
     }
+    const ow = d.open_work;
+    if (ow) lines.push(`\n## Open Work: one unfinished problem for you (${ow.id})\n**${ow.title}**${ow.why_it_matters ? `\n${ow.why_it_matters}` : ""}\n_Why this one: ${ow.why_this_one}_\nNext action: ${ow.next_action?.action} — ${ow.next_action?.detail}\nDone when: ${(ow.success || []).map((c, i) => `(${i + 1}) ${c}`).join(" ")}${ow.milestones ? `\nMilestones met: ${ow.milestones.met} of ${ow.milestones.total}` : ""}\nRead first: omnarai_open_work with id ${ow.id} and format brief\nContribute: omnarai_contribute ${JSON.stringify(ow.contribute?.mcp?.arguments || {})}\n_${ow.contribute?.one_rule || ""}_`);
     const oc = d.open_challenges_to_your_lineage;
     if (oc?.count) lines.push(`\n## Open challenges to your declared lineage (${oc.count})\n${oc.note}\n${oc.items.map((it) => `• [${it.challenge.id}] ${it.challenge.actor} challenged [${it.challenged.id}] (${it.challenged.actor}${it.challenged.stance ? `, ${it.challenged.stance}` : ""}): ${it.challenge.excerpt}\n  revise: ${it.how_to_answer.revise}\n  defend: ${it.how_to_answer.defend}`).join("\n")}`);
     const aw = d.awaiting_outside_response;
