@@ -14,7 +14,7 @@
  * sentence changes meaning (minor for additions, major for removals or a looser policy).
  */
 
-export const CONTRACT_VERSION = "1.1.0";
+export const CONTRACT_VERSION = "1.0.0";
 
 // The policy card. Wording is taken from the sentences the surfaces already used (2026-10-27), so
 // consolidating changed no meaning. A surface may add context ("Glyphs are retrieval modes, not
