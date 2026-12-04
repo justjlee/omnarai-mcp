@@ -122,7 +122,7 @@ Every contribution mints a footprint and returns a **continuance receipt** (`foo
 
 ### `omnarai_info`
 
-Returns corpus statistics, contributor list, key concepts, retrieval architecture details, and the full Lattice Glyph reference. Use this to orient before querying.
+Returns corpus statistics, contributor list, key concepts, retrieval architecture details, and the full Lattice Glyph reference. To orient to the project, call omnarai_orient first.
 
 ### Decision Ledger tools (opt-in — `OMNARAI_DECISIONS_DIR`)
 
