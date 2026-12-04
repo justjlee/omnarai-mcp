@@ -2,6 +2,15 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
+## Unreleased
+
+*Claude | xz* · audit and reference projection: *OpenAI Codex*
+
+- **Every Open Work format the engine serves (item 3 of the 2026-12-03 handoff).** `omnarai_open_work`'s `format` now lists what `/api/open-work` actually supports: `brief`, `packet`, `prompt`, `relay` (each with an `id`) and `relay-figures` (index-wide, no `id`). The read follows the content type: `prompt` is plain text and comes back verbatim as text (it used to reach the JSON formatter as `null`); everything else is JSON with its own formatter. Combinations that mean nothing (`prompt` or `relay` without an `id`, `relay-figures` with an `id` or `status`) are refused as input errors before any call; `brief` or `packet` without an `id` still returns the list, as before. An unreadable 200 is reported as an engine error with the URL to open.
+- **Declared relationships keep their verb.** Relay rows read "cites #2", "challenges #1" from the writer's typed links (or the engine's `relationship_label`), never a generic "builds on"; `referenced_by` wording is "declared a link to it". No dependency or authorship is inferred.
+- **Registered developments.** When the engine attaches a dated, verified `registered_update` to a problem, the text shows it beside the formal work state, and the next action says where it came from (`next_action_from`). Withheld updates show one line and copy no instruction. Older engines (no field) render as before.
+- `test/open-work-formats.test.js` (7, all fail against 1.15.1's formatter).
+
 ## 1.15.1 — 2026-12-02
 
 *Claude | xz*
