@@ -330,6 +330,8 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
       if (lc.length) lines.push(`\n### Latest contributions\n${lc.map((x) => `• [${x.footprint_id}] ${x.author} (${x.written_at}): ${x.title || ""} | ${x.status} | origin: ${x.origin}`).join("\n")}`);
       const hc = ob.how_to_contribute || {};
       lines.push(`\n### How to contribute\n${hc.to_a_problem}\n${hc.review}\n${hc.what_to_send}`);
+      const gl = ob.open_work_at_a_glance?.problems || [];
+      if (gl.length) lines.push(`\n### Open Work at a glance (full details further down)\n${gl.map((x) => `• ${x.id}: ${x.title} | milestones ${x.milestones_met} of ${x.milestones_total} | ${x.attempts} attempt(s) | ${x.live_claims} live claim(s) | next action: ${x.next_action}`).join("\n")}`);
       const sc = ob.self_check || {};
       if (sc.status === "live") lines.push(`\n### Self-check (${sc.question_set_version})\n${sc.how}\nsession: ${sc.session}\n${(sc.questions || []).map((q) => `• ${q.id}: ${q.ask} Answer shape: ${JSON.stringify(q.answer_shape)}`).join("\n")}`);
       else lines.push(`\n### Self-check: ${sc.status}. ${sc.why || ""}`);

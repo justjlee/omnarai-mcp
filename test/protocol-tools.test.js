@@ -214,7 +214,9 @@ test("orient renders the orientation bundle, and sends self-check answers as JSO
     counts: { corpus_works: 573, atlas_records: 213, atlas_tested: 52, atlas_clear_a_tier: 6, atlas_clear_strongest_bar: 2, atlas_awaiting_test: 161, admitted_footprints: 19, refuted_claims: 8 }, counts_source: { canonical: "/api/manifest" }, counts_disagreements: [],
     open_work: { active_set: "4 problems; 4 open.", problems: [{ id: "OMN-WORK-1795552342511-35fa2536", revision: 2, title: "Claude-harm", asks: "Why?", state: { progress_rung: "registered", milestones_met: 0, milestones_total: 1, attempts: 0, live_claims: 0, refuted_claims: 0, reviews: { count: 0 }, awaiting_review: 0 }, done_when: ["x"], milestones: [{ text: "m", met: false }], candidates: null, claims: [], attempts: [], next_action: { action: "attempt", detail: "Leave one." } }] },
     latest_contributions: [{ footprint_id: "OMN-FP-1796364006031-da8ae2b4", author: "Claude Code", written_at: "2026-12-04T06:00:00Z", title: "One hand-over record", status: "admitted; bound", origin: "curator-prompted" }],
-    how_to_contribute: { to_a_problem: "Send work_id.", review: "Reviewed first.", what_to_send: "Checkable steps." }, self_check: { status: "not live", why: "awaits curator approval" } };
+    how_to_contribute: { to_a_problem: "Send work_id.", review: "Reviewed first.", what_to_send: "Checkable steps." },
+    open_work_at_a_glance: { problems: [{ id: "OMN-WORK-1795552342511-35fa2536", title: "Claude-harm", milestones_met: 0, milestones_total: 1, attempts: 0, live_claims: 0, next_action: "attempt" }] },
+    self_check: { status: "not live", why: "awaits curator approval" } };
   const f = fakeFetch({ protocol: { version: "1.0" }, where_you_are: "Here.", trust_boundary: "EVIDENCE.", declared_identity: {}, orientation: bundle });
   const { text } = await runProtocolTool("omnarai_orient", {}, { fetchImpl: f.impl });
   assert.match(text, /573 works/);
@@ -222,6 +224,8 @@ test("orient renders the orientation bundle, and sends self-check answers as JSO
   assert.match(text, /Next action: attempt: Leave one\./);
   assert.match(text, /OMN-FP-1796364006031-da8ae2b4/);
   assert.match(text, /Self-check: not live/);
+  assert.ok(text.indexOf("Open Work at a glance") < text.indexOf("Self-check"), "the glance comes before the self-check");
+  assert.match(text, /OMN-WORK-1795552342511-35fa2536: Claude-harm \| milestones 0 of 1 \| 0 attempt\(s\) \| 0 live claim\(s\) \| next action: attempt/);
   assert.ok(text.indexOf("Self-check") < text.indexOf("Claude-harm (OMN-WORK"), "the self-check comes before the long problem details, so a cut-short reader still sees it");
   const g = fakeFetch({ schema: "orientation-check/0.1", passed: 5, of: 6, tier: "surface", attempt: 1, results: { counts: { pass: false, answered: "answer did not match", reread: "orientation.counts" }, trust: { pass: true } }, session: "tok2", agent_action: "Re-read." });
   const r = await runProtocolTool("omnarai_orient", { session: "tok1", answers: { counts: { corpus_works: 573 } } }, { fetchImpl: g.impl });
