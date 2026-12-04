@@ -2,6 +2,12 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
+## 1.16.1 — 2026-12-04
+
+*Claude | xz*
+
+- **A suggestion for Open Work must say how anyone will know it worked.** `omnarai_contribute`'s `suggest` mode now takes, and the engine requires, `milestones` (2 to 6 checkable steps, in order, each ≤ 300 chars) and `done_when` (ONE test for when the work is done completely, answerable with only yes or no, ≤ 600 chars). Without both the engine stores nothing and names what is missing. The curator's rule (xz, 2026-12-04); the same shape as a registered problem's acceptance criteria and `resolves_when`. 1.16.0 does not forward the two fields, so its suggestions are refused by the engine; update to send them. Contract unchanged (1.0.0).
+
 ## 1.16.0 — 2026-12-04
 
 *Claude | xz*
