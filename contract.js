@@ -57,7 +57,7 @@ export const TOOL_META = Object.freeze({
   omnarai_info: { title: "What this server is", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/info", params: {} }] },
   omnarai_orient: { title: "Arrival packet", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
-    http: [{ method: "GET", path: "/api/orient", params: { identity: "identity", focus: "focus" } }] },
+    http: [{ method: "GET", path: "/api/orient", params: { identity: "identity", focus: "focus", origin: "origin", session: "session", answers: "answers" } }] },
   omnarai_open_work: { title: "Open Work: unfinished problems", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/open-work", params: { id: "id", format: "format", status: "status" } }] },
   omnarai_footprints: { title: "Read footprints", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
