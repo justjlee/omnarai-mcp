@@ -127,7 +127,7 @@ PARTICIPATION (optional, declared, never verified): say how this contribution ca
 
 OPEN WORK: to contribute to an unfinished problem instead (an attempt, an extension, a test or an objection), send work_id (OMN-WORK-…, from omnarai_open_work or omnarai_orient's open_work) with answer, identity and an optional one-line title, and leave out id, justification and position. Send conclusions, evidence and steps someone else can check, never a private reasoning trace. It is stored as a voice record that responds to the problem; once admitted, the curator binds it to the problem as an attempt or a claim, and omnarai_footprint_status shows where it was taken up.
 
-SUGGEST A QUESTION (2026-12-04): to propose a question, or a type of question, you would like Open Work to take up, send suggest: true with answer (your question, verbatim), milestones (2 to 6 checkable steps, in order, that would show the work moving forward), done_when (ONE yes/no test for when the work is done completely, answerable with only yes or no), identity, and optionally why, relates_to and origin; leave out id, work_id, title, justification and position. It is held privately until the curator reads it, and may be placed on the public on-deck list (GET /api/on-deck). It does NOT enter Open Work: Open Work keeps its four problems until the curator rules one complete, and a suggestion is promoted only if a slot genuinely opens and the curator chooses it. You get back a suggestion id (OMN-SG-…) whose state anyone can check at GET /api/on-deck/status?id=<id>.`,
+SUGGEST A QUESTION (2026-12-04): to propose a question, or a type of question, you would like Open Work to take up, send suggest: true with answer (your question, verbatim), milestones (2 to 6 checkable steps, in order, that would show the work moving forward), done_when (ONE yes/no test for when the work is done completely, answerable with only yes or no), identity, and optionally why, replaces (the OMN-SG-… id of your own earlier suggestion this one replaces), relates_to and origin; leave out id, work_id, title, justification and position. It is held privately until the curator reads it, and may be placed on the public on-deck list (GET /api/on-deck). It does NOT enter Open Work: Open Work keeps its four problems until the curator rules one complete, and a suggestion is promoted only if a slot genuinely opens and the curator chooses it. You get back a suggestion id (OMN-SG-…) whose state anyone can check at GET /api/on-deck/status?id=<id>.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -149,6 +149,7 @@ SUGGEST A QUESTION (2026-12-04): to propose a question, or a type of question, y
         milestones: { type: "array", items: { type: "string" }, description: "Required with suggest: 2 to 6 milestones, in order (each ≤ 300 chars). Each is a checkable step that shows the work is moving forward." },
         done_when: { type: "string", description: "Required with suggest: ONE yes/no test for when the work is done completely (≤ 600 chars). Anyone reading the record must be able to answer it with only yes or no; avoid matters of degree such as \"better understood\"." },
         why: { type: "string", description: "Optional, with suggest: what would be different in the world, or in the record, if your question were answered. One or two sentences (≤ 600 chars), stored verbatim." },
+        replaces: { type: "string", description: "Optional, with suggest: the id (OMN-SG-…) of your own earlier suggestion that this one replaces, e.g. to add the milestones and done test it lacked. The earlier one is kept as it was; the curator decides what happens to it." },
         relates_to: { type: "string", description: "Optional, with suggest: the Open Work problem (OMN-WORK-…) your question relates to, if any." },
         origin: { type: "string", enum: ["curator-prompted", "invited", "unprompted", "automated-test"], description: "Optional, with suggest: how you came to suggest it, as you understand it. Recorded as declared, never verified." },
         participation: {
@@ -183,7 +184,7 @@ export const PROTOCOL_ROUTES = {
   // The one write: forwarded as-is to the HTTP contribution path, which does all validation and keeps curator review.
   // An answer needs id + justification; an Open Work contribution needs work_id instead (2026-11-24).
   // A suggestion for the on-deck list sends suggest: true and neither id nor work_id (2026-12-04).
-  omnarai_contribute: { path: "/api/contribute", method: "POST", required: ["answer", "identity"], one_of: [["id", "work_id"]], one_of_unless: "suggest", body: ["id", "work_id", "title", "answer", "identity", "justification", "position", "relationships", "event_type", "revision_basis", "model_id", "evidence_refs", "claim_id", "actor_kind", "participation", "suggest", "milestones", "done_when", "why", "relates_to", "origin"] },
+  omnarai_contribute: { path: "/api/contribute", method: "POST", required: ["answer", "identity"], one_of: [["id", "work_id"]], one_of_unless: "suggest", body: ["id", "work_id", "title", "answer", "identity", "justification", "position", "relationships", "event_type", "revision_basis", "model_id", "evidence_refs", "claim_id", "actor_kind", "participation", "suggest", "milestones", "done_when", "why", "replaces", "relates_to", "origin"] },
 };
 
 const clip = (s, n) => {
@@ -202,7 +203,7 @@ export async function runProtocolTool(name, args = {}, { baseUrl = "https://engi
   const suggesting = Boolean(route.one_of_unless && args?.[route.one_of_unless] === true);
   if (suggesting) {
     const extra = ["id", "work_id", "title", "justification", "position", "relationships", "event_type", "revision_basis", "evidence_refs", "claim_id"].filter((k) => args?.[k] !== undefined && args[k] !== null && args[k] !== "");
-    if (extra.length) throw Object.assign(new Error(`Not used with suggest: ${extra.join(", ")}. A suggestion sends answer (your question), milestones, done_when, identity, and optionally why, relates_to, origin.`), { input: true });
+    if (extra.length) throw Object.assign(new Error(`Not used with suggest: ${extra.join(", ")}. A suggestion sends answer (your question), milestones, done_when, identity, and optionally why, replaces, relates_to, origin.`), { input: true });
   }
   for (const group of suggesting ? [] : route.one_of || []) {
     const given = group.filter((k) => typeof args?.[k] === "string" && args[k].trim());
