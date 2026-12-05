@@ -58,12 +58,13 @@ export const REMOTE_ENGINE_TOOLS = [
   {
     name: "omnarai_divergence",
     description:
-      "Read curated cross-model DIVERGENCE records — the Divergence Atlas: verbatim answers from multiple frontier models to the same open question, plus the axes on which they split. Omit 'id' to browse the index (optionally filter with 'search'); pass 'id' to read one full record. Instant; prefer this over omnarai_council when an existing record may already cover the question.",
+      "Read curated cross-model DIVERGENCE records — the Divergence Atlas: verbatim answers from multiple frontier models to the same open question, plus the axes on which they split. Omit 'id' to browse the index (optionally filter with 'search', and with 'cert' — e.g. 'untested' for splits never pressure-tested); pass 'id' to read one full record. Instant; prefer this over omnarai_council when an existing record may already cover the question.",
     inputSchema: {
       type: "object",
       properties: {
         id: { type: "string", description: "Optional. A divergence record id (e.g. from the browse index). Returns the full record." },
         search: { type: "string", description: "Optional keyword filter for the browse index. Ignored when 'id' is given." },
+        cert: { type: "string", enum: ["untested", "tested", "certified", "C0", "C1", "C2", "C3"], description: "Optional, browse mode only. Filter the index by perturbation testing: 'untested' = never pressure-tested (the backlog a mind can take up), 'tested' = put through perturbation whatever the outcome, 'certified' = cleared a tier (above C0), or an exact tier C0, C1, C2, C3. Only C3 earns unqualified 'genuine divergence' language. Ignored when 'id' is given." },
       },
       required: [],
     },
@@ -183,6 +184,8 @@ export const OUTPUT_SCHEMAS = Object.freeze({
   }, "depth 'retrieve': the retrieval packet. depth 'deliberate': {job_id, status, poll_tool}, or the deliberation itself if the engine answered inline."),
   omnarai_divergence: open({
     count: f(N, "Browse mode: total records in the Atlas."),
+    cert: f(S, "Browse mode with 'cert': the filter the engine applied."),
+    cert_count: f(N, "Browse mode with 'cert': how many records match it."),
     shown: f(N, "Browse mode: how many records are listed."),
     records: f(A, "Browse mode: index rows (id, question, contributors, excerpt)."),
     id: f(S, "With 'id': the record id."),
