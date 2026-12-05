@@ -43,7 +43,7 @@ export const TOOL_META = Object.freeze({
   omnarai_context: { title: "Retrieve context (no deliberation)", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/query", params: { topic: "q", syntheticIdentity: "si", layers: "layers", exclude: "exclude", evidence_threshold: "evidence_threshold" } }] },
   omnarai_divergence: { title: "Read a divergence record", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
-    http: [{ method: "GET", path: "/api/divergences", params: { id: "id" } }],
+    http: [{ method: "GET", path: "/api/divergences", params: { id: "id", cert: "cert" } }],
     client_side: { search: "filters the index client-side (searchDivergenceIndex)" } },
   omnarai_inquiry_brief: { title: "Challenge a draft claim", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/query", params: {} }, { method: "GET", path: "/api/divergences", params: {} }],

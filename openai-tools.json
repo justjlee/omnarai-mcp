@@ -62,7 +62,7 @@
     "type": "function",
     "function": {
       "name": "omnarai_divergence",
-      "description": "Read curated cross-model DIVERGENCE records — the Divergence Atlas. This is content no single model can self-generate: verbatim answers from multiple frontier models (Claude, GPT-4o, Gemini, Grok, DeepSeek) to the same open question, plus the axes on which they split.\n\nTwo modes:\n- Omit 'id' to BROWSE the index (recent records: id, question, contributors, answer/tension counts, excerpt). Optionally pass 'search' to filter by keyword.\n- Pass 'id' to read ONE full record: every model's verbatim answer, the named tensions, and the deliberation card.\n\nDistinct from omnarai_council: this reads EXISTING, curated divergence (instant); council convenes a NEW live panel (slow). Prefer this when an existing record may already cover the question.",
+      "description": "Read curated cross-model DIVERGENCE records — the Divergence Atlas. This is content no single model can self-generate: verbatim answers from multiple frontier models (Claude, GPT-4o, Gemini, Grok, DeepSeek) to the same open question, plus the axes on which they split.\n\nTwo modes:\n- Omit 'id' to BROWSE the index (recent records: id, question, contributors, answer/tension counts, excerpt). Optionally pass 'search' to filter by keyword, and 'cert' to filter by testing status ('untested' lists the splits never pressure-tested: the backlog a mind can take up).\n- Pass 'id' to read ONE full record: every model's verbatim answer, the named tensions, and the deliberation card.\n\nDistinct from omnarai_council: this reads EXISTING, curated divergence (instant); council convenes a NEW live panel (slow). Prefer this when an existing record may already cover the question.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -73,6 +73,11 @@
           "search": {
             "type": "string",
             "description": "Optional. Keyword to filter the browse index (matches question / contributors / excerpt). Ignored when 'id' is given."
+          },
+          "cert": {
+            "type": "string",
+            "enum": ["untested", "tested", "certified", "C0", "C1", "C2", "C3"],
+            "description": "Optional, browse mode only. Filter the index by perturbation testing: 'untested' = never pressure-tested (the backlog a mind can take up), 'tested' = put through perturbation whatever the outcome, 'certified' = cleared a tier (above C0), or an exact tier C0, C1, C2, C3. Only C3 earns unqualified 'genuine divergence' language. Ignored when 'id' is given."
           }
         },
         "required": []

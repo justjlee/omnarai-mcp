@@ -257,7 +257,7 @@ async function runContext(topic, syntheticIdentity = "", layers = "", exclude = 
 
 // ── Read curated divergence records (the Atlas) ───────────────────────────────
 
-async function runDivergence(id = "", search = "") {
+async function runDivergence(id = "", search = "", cert = "") {
   // Single full record
   if (id) {
     const url = new URL(DIVERGENCES_URL);
@@ -302,12 +302,18 @@ async function runDivergence(id = "", search = "") {
     return { text: parts.join("\n"), structured: r };
   }
 
-  // Browse the index
-  const res = await fetch(DIVERGENCES_URL, MCP_FETCH_OPTS);
+  // Browse the index. 'cert' is filtered by the engine (/api/divergences?cert=), which
+  // owns the one definition of tested/untested; an engine that does not know the value
+  // says so (cert_filter_applied:false + filter_note) and we pass that on.
+  const browseUrl = new URL(DIVERGENCES_URL);
+  const certQ = String(cert || "").trim();
+  if (certQ) browseUrl.searchParams.set("cert", certQ);
+  const res = await fetch(browseUrl.toString(), MCP_FETCH_OPTS);
   if (!res.ok) throw new Error(`Engine returned ${res.status}: ${await res.text()}`);
   const data = await res.json();
   let records = data.records || [];
-  const total = data.count ?? records.length;
+  const total = data.total ?? data.count ?? records.length;
+  const certApplied = !!certQ && data.cert_filter_applied === true;
 
   // OR-tokenized + ranked search shared with omnarai_inquiry_brief (inquiry.js).
   const trimmedSearch = search.trim();
@@ -316,9 +322,13 @@ async function runDivergence(id = "", search = "") {
   }
 
   const shown = records.slice(0, 30);
+  const certLabel = certApplied ? ` with cert=${certQ}` : "";
   const header = trimmedSearch
-    ? `**Divergence Atlas — ${records.length} record(s) matching "${search}"** (of ${total} total)`
-    : `**Divergence Atlas — ${total} records** (showing first ${shown.length})`;
+    ? `**Divergence Atlas — ${records.length} record(s) matching "${search}"${certLabel}** (of ${total} total)`
+    : certApplied
+      ? `**Divergence Atlas — ${records.length} record(s) with cert=${certQ}** (of ${total} total; showing first ${shown.length})`
+      : `**Divergence Atlas — ${total} records** (showing first ${shown.length})`;
+  const certNote = certQ && data.filter_note ? `\n\n⚠ ${data.filter_note}` : "";
 
   const lines = shown.map(r => {
     const tier = r.certification?.tier && r.certification.tier !== "C0" ? ` · ${r.certification.tier}` : "";
@@ -327,8 +337,8 @@ async function runDivergence(id = "", search = "") {
   }).join("\n");
 
   return {
-    text: `${header}\n\n${lines}\n\n_Pass an 'id' above to read a full record (verbatim answers + tensions). For a NEW question not covered here, use omnarai_council._`,
-    structured: { count: total, shown: shown.length, records: shown },
+    text: `${header}${certNote}\n\n${lines}\n\n_Pass an 'id' above to read a full record (verbatim answers + tensions). For a NEW question not covered here, use omnarai_council._`,
+    structured: { count: total, shown: shown.length, records: shown, ...(certApplied ? { cert: certQ, cert_count: records.length } : {}) },
   };
 }
 
@@ -495,7 +505,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   if (name === "omnarai_divergence") {
     try {
-      const { text, structured } = await runDivergence(args?.id || "", args?.search || "");
+      const { text, structured } = await runDivergence(args?.id || "", args?.search || "", args?.cert || "");
       return { content: [{ type: "text", text }], structuredContent: structured };
     } catch (err) {
       return {

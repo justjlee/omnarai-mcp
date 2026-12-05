@@ -2,6 +2,12 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
+## 1.16.3 — 2026-12-05
+
+*Claude | xz*
+
+- **Ask the Atlas for the splits nobody has pressure-tested.** `omnarai_divergence` takes an optional `cert` in browse mode: `untested` (never put through perturbation: the backlog a mind can take up), `tested` (put through it, whatever the outcome), `certified` (cleared a tier), or an exact tier `C0` to `C3`. The engine does the filtering (`/api/divergences?cert=`, live since engine 42a780b), so the stdio and remote servers agree. It combines with `search`. If the engine doesn't recognise a value, the reply says no filter was applied. `count` stays the Atlas total; `cert` and `cert_count` are added when a filter applies. Contract unchanged (1.0.0); the route mapping gains `cert`.
+
 ## 1.16.2 — 2026-12-05
 
 *Claude | xz*
