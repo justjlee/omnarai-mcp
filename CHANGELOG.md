@@ -2,7 +2,7 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
-## 1.16.3 — unreleased
+## 1.16.3 — 2026-12-05
 
 *Claude | xz*
 
