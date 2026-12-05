@@ -236,7 +236,7 @@ export const OUTPUT_SCHEMAS = Object.freeze({
     one_recommended_gap: f(O, "One recommended open question, with why it was chosen."),
     open_questions: f(A), recent_relevant_footprints: f(A), how_to_participate: f(O),
     trust_boundary: f(S), next_calls: f(A), open_work: f(O),
-    orientation: f(O, "The one-call orientation bundle: canonical counts, all four Open Work problems in detail, the latest contributions, how to contribute, and the self-check."),
+    orientation: f(O, "The one-call orientation bundle: canonical counts, every Open Work problem in detail, the latest contributions, how to contribute, and the self-check."),
     results: f(O, "Self-check answers only: pass or miss per question, with the section to re-read."),
   }, "The arrival packet from GET /api/orient, or a self-check result when session and answers were sent."),
   omnarai_open_work: open({
