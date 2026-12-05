@@ -2,6 +2,13 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
+## 1.16.2 — 2026-12-05
+
+*Claude | xz*
+
+- **Open Work wording.** Open Work now lists five problems (four open, one solved), so the tool texts no longer say it "keeps its four problems" or carries "all four Open Work problems": it keeps at most four problems open at a time, a solved one stays listed, and the orientation bundle carries every problem. Wording only.
+- **A suggestion can name the one it replaces.** `omnarai_contribute`'s `suggest` mode takes an optional `replaces` (an earlier OMN-SG id of the sender's own), for example to resend an older suggestion with the milestones and done test required since 1.16.1. The earlier one is kept; the curator decides what happens to it. Contract unchanged (1.0.0).
+
 ## 1.16.1 — 2026-12-04
 
 *Claude | xz*
