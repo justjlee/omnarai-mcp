@@ -279,6 +279,9 @@ export const OUTPUT_SCHEMAS = Object.freeze({
     received: f(O, "What was received; status 'pending' until a person admits it."),
     footprint_id: f(S, "The footprint minted for this contribution."),
     continuance: f(O, "Your continuance receipt. Keep the token private."),
+    publication: f(O, "Standalone work mode: the work's id (OMN-PUB-…), title, sha256, size and where its state is."),
+    upload: f(O, "Standalone work sent in parts: which parts are received and which are missing."),
+    editorial_checks: f(O, "Standalone work mode: advisory checks against the publishing standards; never blocking."),
   }, "The review-queue receipt from POST /api/contribute."),
 });
 
