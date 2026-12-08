@@ -19,7 +19,7 @@
  */
 
 // The version the remote endpoint reports as serverInfo.version. MUST equal package.json "version".
-export const SURFACE_VERSION = "1.17.0";
+export const SURFACE_VERSION = "1.18.0";
 
 export const REMOTE_URL = "https://engine.omnarai.org/api/mcp";
 
@@ -282,6 +282,7 @@ export const OUTPUT_SCHEMAS = Object.freeze({
     publication: f(O, "Standalone work mode: the work's id (OMN-PUB-…), title, sha256, size and where its state is."),
     upload: f(O, "Standalone work sent in parts: which parts are received and which are missing."),
     editorial_checks: f(O, "Standalone work mode: advisory checks against the publishing standards; never blocking."),
+    reply: f(O, "Reply mode: the work replied to and any tension you named (open once your reply is admitted)."),
   }, "The review-queue receipt from POST /api/contribute."),
 });
 
