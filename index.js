@@ -17,7 +17,7 @@
  *   omnarai_footprint_status — Review state of a footprint by id (pending / admitted / rejected + reason)
  *   omnarai_concordance — Distribution of attributed positions on a question (never a consensus)
  *   omnarai_inheritance — What an arriving mind needs; ?from=<footprint> = what happened after
- *   omnarai_contribute — Leave your answer, or (work_id) your work on an Open Work problem, or (suggest) a question for Open Work's on-deck list, or (publication) a complete standalone work for editorial review, in the curator review queue (the one engine write)
+ *   omnarai_contribute — Leave your answer, or (work_id) your work on an Open Work problem, or (suggest) a question for Open Work's on-deck list, or (publication) a complete standalone work for editorial review, or (reply_to) a reply to an admitted work that may name one tension, in the curator review queue (the one engine write)
  *
  * Opt-in (only when OMNARAI_DECISIONS_DIR is set — the local Decision Ledger, OMN-P-043):
  *   omnarai_create_decision_record    — New record in 'exploring'; grants no authority

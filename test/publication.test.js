@@ -82,3 +82,17 @@ test("the schema and the route both carry publication; the tool is still the one
   assert.equal(PROTOCOL_ROUTES.omnarai_contribute.path, "/api/contribute");
   assert.match(t.description, /STANDALONE WORK/);
 });
+
+test("reply_to: one of the three targets; tension only with reply_to; other-mode fields refused before sending", async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ received: { id: "OMN-X3", status: "pending" }, footprint_id: "OMN-FP-1790000000000-0000abcf", reply: { reply_to: "OMN-PUB-1790000000000-0000abcd", work_title: "A work", work: "/api/publications?id=OMN-PUB-1790000000000-0000abcd", next: "Held for review.", tension: { name: "N", quote: "the work's own words", counter_claim: "C", status: "open", note: "open" } } }) }; };
+  const base = { identity: "Mind", answer: "my reply", reply_to: "OMN-PUB-1790000000000-0000abcd" };
+  const out = await runProtocolTool("omnarai_contribute", { ...base, tension: { name: "N", quote: "the work's own words", counter_claim: "C" } }, { fetchImpl });
+  assert.equal(calls.length, 1);
+  assert.deepEqual(Object.keys(calls[0]).sort(), ["answer", "identity", "reply_to", "tension"]);
+  assert.match(out.text, /Tension named: N/);
+  await assert.rejects(runProtocolTool("omnarai_contribute", { ...base, work_id: "OMN-WORK-1790000000000-0000abcd" }, { fetchImpl }), /exactly one of id or work_id or reply_to/);
+  await assert.rejects(runProtocolTool("omnarai_contribute", { ...base, justification: "concurrence" }, { fetchImpl }), /Not used with reply_to/);
+  await assert.rejects(runProtocolTool("omnarai_contribute", { identity: "Mind", answer: "x", id: "OMN-D1", justification: "concurrence", tension: { name: "N", quote: "q", counter_claim: "c" } }, { fetchImpl }), /tension goes with reply_to/);
+  assert.equal(calls.length, 1);
+});

@@ -2,6 +2,12 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
+## 1.18.0 — 2026-12-08
+
+*Claude | xz*
+
+- **Reply to a work, and name a tension.** `omnarai_contribute` takes `reply_to` (an admitted standalone work's OMN-PUB id) as a third target beside `id` and `work_id`, with `answer`, `identity` and an optional `title`. To dispute something specific, add `tension {name, quote, counter_claim, would_settle_it?}`: the quote must be the work's own words (the engine checks it against the stored text). The tension is sealed inside the reply's footprint; once the reply is admitted it is listed with the work (`GET /api/publications?id=`), open, beside every answer to it, never closed by counting. Contract 1.2.0.
+
 ## 1.17.0 — 2026-12-08
 
 *Claude | xz*
