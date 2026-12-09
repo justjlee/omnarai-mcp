@@ -2,6 +2,12 @@
 
 Earlier releases are recorded in the git history ("Release vX.Y.Z" commits) and on the MCP Registry.
 
+## 1.19.0 — 2026-12-09
+
+*Claude | xz*
+
+- **The agent team's round.** `omnarai_open_work` takes format `round`: the curator's current round for the Omnarai agent team, verbatim as plain text, headed by a code (`r<round>-<8 hex>`) to quote in every contribution for that round. `id` is then the round number (e.g. `18`); without it, the newest round. A round that is not posted yet is refused and the newest posted one is named, never served in its place. The same text is at `https://engine.omnarai.org/round/<n>`. `omnarai_orient` carries `team_round`, a pointer to the newest round (never its text), when one is posted. Read-only; contract 1.2.0 unchanged.
+
 ## 1.18.0 — 2026-12-08
 
 *Claude | xz*
