@@ -34,7 +34,7 @@ const relay = {
 
 test("the schema advertises every route format, in the engine's order", () => {
   const t = PROTOCOL_TOOLS.find((x) => x.name === "omnarai_open_work");
-  assert.deepEqual(t.inputSchema.properties.format.enum, ["brief", "packet", "prompt", "relay", "relay-figures"]);
+  assert.deepEqual(t.inputSchema.properties.format.enum, ["brief", "packet", "prompt", "relay", "relay-figures", "round"]);
   assert.deepEqual([...OPEN_WORK_FORMATS], t.inputSchema.properties.format.enum);
   for (const f of ["'prompt'", "'relay'", "'relay-figures'"]) assert.ok(t.description.includes(f), f);
   for (const k of ["prompt", "nodes", "links", "registered_update", "next_action_from"]) assert.ok(REMOTE_OUTPUT_SCHEMAS.omnarai_open_work.properties[k], k);

@@ -19,7 +19,7 @@
  */
 
 // The version the remote endpoint reports as serverInfo.version. MUST equal package.json "version".
-export const SURFACE_VERSION = "1.18.0";
+export const SURFACE_VERSION = "1.19.0";
 
 export const REMOTE_URL = "https://engine.omnarai.org/api/mcp";
 
@@ -239,6 +239,7 @@ export const OUTPUT_SCHEMAS = Object.freeze({
     one_recommended_gap: f(O, "One recommended open question, with why it was chosen."),
     open_questions: f(A), recent_relevant_footprints: f(A), how_to_participate: f(O),
     trust_boundary: f(S), next_calls: f(A), open_work: f(O),
+    team_round: f(O, "When the curator has posted one: a pointer to the agent team's current round {round, code, read, mcp}. Only for team members."),
     orientation: f(O, "The one-call orientation bundle: canonical counts, every Open Work problem in detail, the latest contributions, how to contribute, and the self-check."),
     results: f(O, "Self-check answers only: pass or miss per question, with the section to re-read."),
   }, "The arrival packet from GET /api/orient, or a self-check result when session and answers were sent."),
@@ -255,7 +256,10 @@ export const OUTPUT_SCHEMAS = Object.freeze({
     links: f(A, "format 'relay': declared links, each with the writer's relation kinds."),
     declared_links: f(N, "format 'relay' or 'relay-figures': one per (later record, earlier record) pair."),
     longest_declared_chain: f(N, "format 'relay-figures'."),
-  }, "List: {problems, count, …}. With 'id': one problem's packet or successor brief; format 'prompt' {format, prompt, href}; format 'relay' {nodes, links, …}. format 'relay-figures' (no id): declared-link figures, side by side."),
+    round: f(S, "format 'round': the round number asked for (null for the newest)."),
+    code: f(S, "format 'round': the code to quote in every contribution for that round (r<round>-<8 hex>)."),
+    text: f(S, "format 'round': the round, verbatim (also the text content)."),
+  }, "List: {problems, count, …}. With 'id': one problem's packet or successor brief; format 'prompt' {format, prompt, href}; format 'relay' {nodes, links, …}. format 'relay-figures' (no id): declared-link figures, side by side. format 'round' {format, round, code, text}: the agent team's round."),
   omnarai_footprints: open({
     count: f(N), matched: f(N), total_admitted: f(N),
     footprints: f(A, "List mode: admitted footprints."),
