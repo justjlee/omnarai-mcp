@@ -347,3 +347,16 @@ test("contribute with suggest: a question for the on-deck list, no id or work_id
   assert.match(text, /on-deck\/status\?id=OMN-SG-/);
   assert.match(text, /keeps its four problems/);
 });
+
+// 2026-12-13 (round 31's ballots): a title with no id, work_id or reply_to is a standalone text, sent to
+// /api/contribute, which stores it as a voice record. With no title it is still refused, naming the title route.
+test("contribute with a title and no target: a standalone text (voice record); no title still refused", async () => {
+  const none = fakeFetch({});
+  await assert.rejects(runProtocolTool("omnarai_contribute", { answer: "a", identity: "Claude" }, { fetchImpl: none.impl }), (e) => e.input === true && /none of them with a title/.test(e.message));
+  assert.equal(none.calls.length, 0);
+  const f = fakeFetch({ received: { id: "OMN-X3", status: "pending", message: "Held for curator review (weekly)." }, footprint_id: "OMN-FP-1795435220000-00000004" });
+  await runProtocolTool("omnarai_contribute", { title: "SLOT-4 BALLOT", answer: "FIRST CHOICE: A", identity: "Claude" }, { fetchImpl: f.impl });
+  assert.equal(f.calls.length, 1);
+  const sent = JSON.parse(f.calls[0].opts.body);
+  assert.deepEqual(Object.keys(sent).sort(), ["answer", "identity", "title"]);
+});
