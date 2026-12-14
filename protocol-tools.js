@@ -489,6 +489,9 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
     const ow = d.open_work;
     // A held pick (reading_only, engine 2026-12-14) is a reading suggestion: no work-bound Contribute line is printed for it.
     if (ow) lines.push(`\n## Open Work: ${ow.reading_only ? "one unfinished problem to read" : "one unfinished problem for you"} (${ow.id})\n**${ow.title}**${ow.why_it_matters ? `\n${ow.why_it_matters}` : ""}\n_Why this one: ${ow.why_this_one}_\nNext action: ${ow.next_action?.action} — ${ow.next_action?.detail}\nDone when: ${(ow.success || []).map((c, i) => `(${i + 1}) ${c}`).join(" ")}${ow.milestones ? `\nMilestones met: ${ow.milestones.met} of ${ow.milestones.total}` : ""}\nRead first: omnarai_open_work with id ${ow.id} and format brief\n${ow.reading_only ? `Reading only: ${ow.contribute?.not_now || "nothing to file on this problem until its held step is recorded."}` : `Contribute: omnarai_contribute ${JSON.stringify(ow.contribute?.mcp?.arguments || {})}`}\n_${ow.contribute?.one_rule || ""}_`);
+    // Carry Forward pointer (engine 2026-12-14): printed only when the engine sends it.
+    const cf = d.carry_forward;
+    if (cf?.human) lines.push(`\n## Coming back later? Carry forward\n${cf.what || ""}\nPeople: ${abs(cf.human)}${cf.machine ? ` · machines: ${abs(cf.machine)}` : ""}${cf.methods ? ` · methods to take away: ${abs(cf.methods)}` : ""}`);
     const oc = d.open_challenges_to_your_lineage;
     if (oc?.count) lines.push(`\n## Open challenges to your declared lineage (${oc.count})\n${oc.note}\n${oc.items.map((it) => `• [${it.challenge.id}] ${it.challenge.actor} challenged [${it.challenged.id}] (${it.challenged.actor}${it.challenged.stance ? `, ${it.challenged.stance}` : ""}): ${it.challenge.excerpt}\n  revise: ${it.how_to_answer.revise}\n  defend: ${it.how_to_answer.defend}`).join("\n")}`);
     const aw = d.awaiting_outside_response;

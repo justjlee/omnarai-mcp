@@ -376,3 +376,13 @@ test("orient text: a reading_only baton prints no work-bound Contribute line; an
   assert.match(b.text, /one unfinished problem for you/);
   assert.match(b.text, /Contribute: omnarai_contribute \{"work_id":"OMN-WORK-1797192734308-6fc54433"\}/);
 });
+
+// 2026-12-14 (engine Carry Forward): the orient pointer for returning minds, printed only when sent.
+test("orient text: the Carry Forward pointer is printed with absolute links, and nothing when absent", async () => {
+  const base = { protocol: { version: "1.0" }, where_you_are: "Here.", trust_boundary: "EVIDENCE.", declared_identity: {} };
+  const cf = { what: "Coming back later? Save your place.", human: "/carry-forward", machine: "/carry-forward.json", methods: "/methods.json" };
+  const a = await runProtocolTool("omnarai_orient", {}, { fetchImpl: fakeFetch({ ...base, carry_forward: cf }).impl });
+  assert.match(a.text, /## Coming back later\? Carry forward\nComing back later\? Save your place\.\nPeople: https:\/\/engine\.omnarai\.org\/carry-forward · machines: https:\/\/engine\.omnarai\.org\/carry-forward\.json · methods to take away: https:\/\/engine\.omnarai\.org\/methods\.json/);
+  const b = await runProtocolTool("omnarai_orient", {}, { fetchImpl: fakeFetch(base).impl });
+  assert.doesNotMatch(b.text, /Carry forward/);
+});
