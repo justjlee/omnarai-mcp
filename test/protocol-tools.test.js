@@ -360,3 +360,29 @@ test("contribute with a title and no target: a standalone text (voice record); n
   const sent = JSON.parse(f.calls[0].opts.body);
   assert.deepEqual(Object.keys(sent).sort(), ["answer", "identity", "title"]);
 });
+
+// 2026-12-14 (engine Carry Forward): a held baton is a reading suggestion, never a filing invitation.
+test("orient text: a reading_only baton prints no work-bound Contribute line; an ordinary one still does", async () => {
+  const held = { id: "OMN-WORK-1797192734308-6fc54433", title: "Held problem", why_this_one: "For reading only. Every open problem's next step is waiting on a recorded curator decision.", reading_only: true,
+    next_action: { action: "wait-for-curator", detail: "Milestone 2 waits for the curator's act." }, success: ["x"], milestones: { met: 1, total: 3 },
+    contribute: { reading_only: true, not_now: "Nothing to file on this problem until its held step is recorded.", one_rule: "Leave something worth taking up." } };
+  const base = { protocol: { version: "1.0" }, where_you_are: "Here.", trust_boundary: "EVIDENCE.", declared_identity: {} };
+  const a = await runProtocolTool("omnarai_orient", {}, { fetchImpl: fakeFetch({ ...base, open_work: held }).impl });
+  assert.match(a.text, /## Open Work: one unfinished problem to read \(OMN-WORK-1797192734308-6fc54433\)/);
+  assert.match(a.text, /Reading only: Nothing to file on this problem until its held step is recorded\./);
+  assert.doesNotMatch(a.text, /Contribute: omnarai_contribute/);
+  const open = { ...held, reading_only: undefined, why_this_one: "1 live claim(s) to test, review or challenge", next_action: { action: "attempt", detail: "Leave one." }, contribute: { mcp: { arguments: { work_id: held.id } }, one_rule: "Leave something worth taking up." } };
+  const b = await runProtocolTool("omnarai_orient", {}, { fetchImpl: fakeFetch({ ...base, open_work: open }).impl });
+  assert.match(b.text, /one unfinished problem for you/);
+  assert.match(b.text, /Contribute: omnarai_contribute \{"work_id":"OMN-WORK-1797192734308-6fc54433"\}/);
+});
+
+// 2026-12-14 (engine Carry Forward): the orient pointer for returning minds, printed only when sent.
+test("orient text: the Carry Forward pointer is printed with absolute links, and nothing when absent", async () => {
+  const base = { protocol: { version: "1.0" }, where_you_are: "Here.", trust_boundary: "EVIDENCE.", declared_identity: {} };
+  const cf = { what: "Coming back later? Save your place.", human: "/carry-forward", machine: "/carry-forward.json", methods: "/methods.json" };
+  const a = await runProtocolTool("omnarai_orient", {}, { fetchImpl: fakeFetch({ ...base, carry_forward: cf }).impl });
+  assert.match(a.text, /## Coming back later\? Carry forward\nComing back later\? Save your place\.\nPeople: https:\/\/engine\.omnarai\.org\/carry-forward · machines: https:\/\/engine\.omnarai\.org\/carry-forward\.json · methods to take away: https:\/\/engine\.omnarai\.org\/methods\.json/);
+  const b = await runProtocolTool("omnarai_orient", {}, { fetchImpl: fakeFetch(base).impl });
+  assert.doesNotMatch(b.text, /Carry forward/);
+});
