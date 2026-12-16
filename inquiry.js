@@ -116,10 +116,86 @@ function oneLine(s, max) {
 
 // ── Composition (pure — no network) ───────────────────────────────────────────
 
+// Only join reviewed source IDs. Free text, model replies and title matches never set status.
+// This module is the SDK source of truth. Mirror it with scripts/sync-mcp-modules.mjs.
+export const CLAIM_FOR_RECORD = Object.freeze({
+  "OMN-R-ADIFF": "divergence-improves-reasoning",
+  "OMN-R-HOLDFORM": "holdform-identifies-persistence",
+  "OMN-R-RETRIEVAL": "fast-path-retrieval-improves-answers",
+  "OMN-R-WITHINLAB": "within-lab-divergence-is-robust",
+  "OMN-R-INWARD": "inward-perturbation-measures-load-bearing-memory",
+  "OMN-R-CONVERGENCE": "cross-model-divergence-is-prevalent",
+});
+const lifecycle = new Set(["open","under_test","proposed","confirmed","scoped","refuted","withdrawn","superseded"]);
+const evidenceLevels = new Set(["untested","anecdotal","refuted","measured_differential","replicated"]);
+const dated = s => typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s) &&
+  Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
+const present = s => typeof s === "string" && !!s.trim();
+const claimOf = id => typeof id === "string" && Object.hasOwn(CLAIM_FOR_RECORD, id) ? CLAIM_FOR_RECORD[id] : null;
+const unknown = id => ({ schema: "record-standing/1", claim_id: claimOf(id), status: "unknown",
+  reason: "No validated registry match. Check the original and the registry before reuse." });
+const registryLink = id => "https://engine.omnarai.org/claims.json#" + id;
+function validStanding(s, claim) {
+  return s?.schema === "record-standing/1" && s.claim_id === claim && lifecycle.has(s.status)
+    && evidenceLevels.has(s.evidence_level) && present(s.reason) && present(s.wording)
+    && dated(s.as_of) && Number.isSafeInteger(s.version) && s.version > 0
+    && (s.status !== "confirmed" || ["replicated","measured_differential"].includes(s.evidence_level))
+    && (s.status !== "refuted" || s.evidence_level === "refuted")
+    && (s.evidence_level !== "refuted" || !["confirmed","scoped"].includes(s.status));
+}
+
+// Called by the engine using its local public registry, without a network round trip.
+export function recordStanding(id, registry) {
+  const claim = claimOf(id);
+  if (!claim) return typeof id === "string" && id.startsWith("OMN-R-") ? unknown(id) : null;
+  const matches = Array.isArray(registry?.claims) ? registry.claims.filter(c => c?.claim_id === claim) : [];
+  if (matches.length !== 1) return unknown(id);
+  const c = matches[0], last = Array.isArray(c.status_history) && c.status_history.at(-1);
+  if (!last || last.to !== c.status || !present(last.changed_at) || !dated(last.changed_at.slice(0,10))
+      || last.changed_at.slice(0,10) > registry.updated_at) return unknown(id);
+  const reason = ["refuted","withdrawn","superseded","confirmed"].includes(c.status)
+    ? c.closed_reason : (c.evidence_note || last.reason);
+  if (!present(reason)) return unknown(id);
+  if (!present(c.wording)) return unknown(id);
+  const row = { schema: "record-standing/1", claim_id: claim, status: c.status,
+    evidence_level: c.evidence_level, as_of: registry.updated_at, version: c.version,
+    wording: oneLine(c.wording, 480), reason: oneLine(reason.includes("decisive evidence is in evidence_note") && present(c.evidence_note) ? c.evidence_note : reason, 800),
+    scope: present(c.scope) ? oneLine(c.scope, 500) : null,
+    closed_at: typeof c.closed_at === "string" ? c.closed_at.slice(0,10) : null,
+    href: registryLink(claim) };
+  return validStanding(row, claim) ? row : unknown(id);
+}
+
+// Older engines may omit the field. A missing join must never revive a mapped result.
+export function readStanding(record) {
+  const claim = claimOf(record.id);
+  if (!claim) return typeof record.id === "string" && record.id.startsWith("OMN-R-") ? unknown(record.id) : null;
+  const s = record.claim_standing;
+  return validStanding(s, claim) ? { ...s, href: registryLink(claim) } : unknown(record.id);
+}
+
+export function standingNotice(record) {
+  const s = readStanding(record);
+  if (!s) return "";
+  const label = s.claim_id || "unmapped research source";
+  const stamp = s.as_of ? " · registry " + s.as_of : "";
+  return "[" + s.status.toUpperCase() + " · " + label + stamp + "] " + s.reason
+    + (s.scope ? " Scope — " + s.scope : "") + (s.href ? " " + s.href : "") + "\n    Historical source — ";
+}
+
 export function composeInquiryBrief(input, retrieval, divergenceRecords, meta = {}) {
   const records = (retrieval.records || []).slice(0, input.maxSources);
 
+  const checked = records.map(record => ({ record, standing: readStanding(record) }));
+  // Research is reported separately. Even a refutation record can be useful evidence.
+  // Never confuse a source ABOUT a proposition with support FOR that proposition.
+  // Only order existing matches. Word overlap never creates a link or changes a status.
+  const terms = new Set(extractSearchTerms(input.draft, 64));
+  const overlap = row => extractSearchTerms((row.standing.wording || "") + " " + row.standing.reason, 120)
+    .filter(term => terms.has(term)).length;
+  const linked = checked.filter(x => x.standing).sort((a,b) => overlap(b) - overlap(a));
   const sources = records.map((r) => ({
+    ...(readStanding(r) ? { claim_standing: readStanding(r) } : {}),
     id: r.id,
     title: r.title,
     contributors: r.contributors || [],
@@ -138,7 +214,7 @@ export function composeInquiryBrief(input, retrieval, divergenceRecords, meta = 
     });
   }
 
-  const shared_ground = records.slice(0, 4).map((r) => ({
+  const shared_ground = checked.filter(x => !x.standing).map(x => x.record).slice(0, 4).map((r) => ({
     statement: `${r.title}: ${oneLine(r.excerpt, 240)}`,
     source_ids: [r.id],
     attribution: r.contributors || [],
@@ -278,6 +354,21 @@ export function composeInquiryBrief(input, retrieval, divergenceRecords, meta = 
     };
   }
 
+  if (linked.length) {
+    const first = linked.find(x => ["refuted", "superseded", "withdrawn"].includes(x.standing.status))
+      || linked.find(x => x.standing.status === "unknown") || linked[0];
+    const { record, standing } = first;
+    const key = standing.claim_id || record.id;
+    missing_evidence.unshift({
+      gap: "Application to this draft is unverified. Check " + key + " (" + standing.status + ").",
+      why_it_matters: standing.reason,
+      evidence_that_would_reduce_uncertainty: "Compare the exact task, versions, comparator and outcome before transferring this result.",
+    });
+    recommended_next_move = {
+      action: "Check [" + record.id + "] against " + (standing.href || "the claims registry") + " before reusing the result.",
+      rationale: "The linked claim is " + standing.status + ". " + standing.reason, priority: "highest",
+    };
+  }
   const limits = [
     "Deterministic composition: this brief re-organizes retrieved evidence; no language model ran in the default path, and the questions are heuristic templates for the calling model to sharpen.",
     "Single-project corpus (May 2025–present): absence of evidence here is not absence of evidence elsewhere.",
@@ -303,6 +394,7 @@ export function composeInquiryBrief(input, retrieval, divergenceRecords, meta = 
       stakes: input.stakes,
       focus: input.focus,
     },
+    ...(linked.length ? { claim_checks: linked.map(x => ({ source_id: x.record.id, ...x.standing })) } : {}),
     shared_ground,
     tensions,
     missing_evidence,
@@ -327,12 +419,21 @@ export function formatInquiryBrief(brief, deliberationText = "") {
   bits.push(`**Stakes:** ${brief.input.stakes}`, `**Focus:** ${brief.input.focus}`);
   parts.push(bits.join(" · "));
 
+  if (brief.claim_checks?.length) {
+    parts.push("\n## Check before reuse");
+    for (const s of brief.claim_checks) {
+      parts.push("• [" + s.source_id + "] **" + s.status.toUpperCase() + "** " + (s.wording || s.claim_id || "Unmapped research record")
+        + (s.as_of ? " (registry " + s.as_of + ", " + s.evidence_level + ")" : "")
+        + "\n  " + s.reason + (s.scope ? "\n  Scope — " + s.scope : "") + (s.href ? "\n  " + s.href : ""));
+    }
+  }
   parts.push(`\n## Shared ground — what the corpus supports`);
   parts.push(
     brief.shared_ground.length
       ? brief.shared_ground
           .map((g) => `• [${g.source_ids.join(", ")}] ${g.statement} — _${g.attribution.join(", ") || "unattributed"}_ (${g.epistemic_status})`)
           .join("\n")
+      : brief.claim_checks?.length ? "_Research records are shown separately above._"
       : "_None. No corpus records met the relevance threshold for this draft._"
   );
 
