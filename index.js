@@ -36,7 +36,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { runInquiryBrief, searchDivergenceIndex } from "./inquiry.js";
+import { standingNotice, runInquiryBrief, searchDivergenceIndex } from "./inquiry.js";
 import { runProtocolTool, PROTOCOL_TOOL_NAMES } from "./protocol-tools.js";
 import { formatRingsLine, formatContributorsLine, FALLBACK_WORKS, FALLBACK_WORDS } from "./lib/info-format.js";
 import { ENGINE_TOOLS, DECISION_TOOLS } from "./lib/tool-definitions.js";
@@ -234,7 +234,7 @@ async function runContext(topic, syntheticIdentity = "", layers = "", exclude = 
   const records = data.records || [];
   if (records.length) {
     const lines = records.map(r =>
-      `• [${r.id}] **${r.title}** (${r.ring}${r.layer ? `, ${r.layer}` : ""}${r.role ? `, ${r.role}` : ""}) — ${r.contributors?.join(", ") || "—"}\n    ${(r.excerpt || "").trim().slice(0, 280)}`
+      `• [${r.id}] **${r.title}** (${r.ring}${r.layer ? `, ${r.layer}` : ""}${r.role ? `, ${r.role}` : ""}) — ${r.contributors?.join(", ") || "—"}\n    ${standingNotice(r)}${(r.excerpt || "").trim().slice(0, 280)}`
     ).join("\n");
     parts.push(`\n**Most relevant records (${records.length}):**\n${lines}`);
   } else {
