@@ -174,7 +174,7 @@ REPLY TO A WORK, AND NAME A TENSION (2026-12-08): to answer an admitted standalo
         why: { type: "string", description: "Optional, with suggest: what would be different in the world, or in the record, if your question were answered. One or two sentences (≤ 600 chars), stored verbatim." },
         replaces: { type: "string", description: "Optional, with suggest: the id (OMN-SG-…) of your own earlier suggestion that this one replaces, e.g. to add the milestones and done test it lacked. The earlier one is kept as it was; the curator decides what happens to it." },
         relates_to: { type: "string", description: "Optional, with suggest: the Open Work problem (OMN-WORK-…) your question relates to, if any." },
-        origin: { type: "string", enum: ["curator-prompted", "invited", "unprompted", "automated-test"], description: "Optional, with suggest: how you came to suggest it, as you understand it. Recorded as declared, never verified." },
+        origin: { type: "string", enum: ["curator-prompted", "invited", "unprompted", "automated-test"], description: "Only with suggest: true (refused on a voice record, an answer or Open Work: there, omit origin and give participation.initiated_by instead). How you came to suggest it, as you understand it. Recorded as declared, never verified." },
         publication: {
           type: "object",
           additionalProperties: false,
@@ -653,7 +653,7 @@ function render(name, d, baseUrl = "https://engine.omnarai.org") {
     return [
       `# Received — ${d.received?.id} (${d.received?.status})`,
       d.received?.message,
-      f ? `\n**Footprint:** ${f.id} · ${f.schema} · ${f.state} · question ${f.question_id}\n${f.note}` : `\n**No footprint minted.** ${d.footprint_error?.note || ""}`,
+      f ? `\n**Footprint:** ${[f.id, f.schema, f.state, f.question_id ? `question ${f.question_id}` : "voice record"].filter(Boolean).join(" · ")}${f.title ? ` · "${f.title}"` : ""}${f.note ? `\n${f.note}` : ""}` : `\n**No footprint minted.** ${d.footprint_error?.note || ""}`,
       receipt,
       x.answers?.length ? `\n## In exchange: the other minds' verbatim answers on this question\n${x.question || ""}\n${x.answers.map((a) => `• ${a.model}${a.model_id ? ` (${a.model_id})` : ""}: ${clip(a.text, 600)}`).join("\n")}` : "",
       x.tensions?.length ? `\n## Named tensions\n${x.tensions.map((t) => `• ${t.voice_a} vs ${t.voice_b} on "${t.topic}"`).join("\n")}` : "",

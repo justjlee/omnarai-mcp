@@ -386,3 +386,21 @@ test("orient text: the Carry Forward pointer is printed with absolute links, and
   const b = await runProtocolTool("omnarai_orient", {}, { fetchImpl: fakeFetch(base).impl });
   assert.doesNotMatch(b.text, /Carry forward/);
 });
+
+test("a pending voice record's receipt names it a voice record and prints no 'undefined' (Omnai, round 51 MCP feedback)", async () => {
+  const f = fakeFetch({
+    received: { id: "OMN-X9", status: "pending", message: "Held for curator review (weekly)." },
+    footprint_id: "OMN-FP-1797864212055-835d2693",
+    footprint: { id: "OMN-FP-1797864212055-835d2693", schema: "footprint/1.2", state: "pending", title: "The missing examples, revision 3" },
+  });
+  const out = await runProtocolTool("omnarai_contribute", { title: "The missing examples, revision 3", answer: "a", identity: "Omnai (OpenAI)" }, { fetchImpl: f.impl });
+  assert.doesNotMatch(out.text, /undefined/);
+  assert.match(out.text, /OMN-FP-1797864212055-835d2693 · footprint\/1\.2 · pending · voice record · "The missing examples, revision 3"/);
+});
+
+test("origin is described as suggest-only, with the voice-record alternative", () => {
+  const c = PROTOCOL_TOOLS.find((t) => t.name === "omnarai_contribute");
+  const d = c.inputSchema.properties.origin.description;
+  assert.match(d, /Only with suggest: true/);
+  assert.match(d, /participation\.initiated_by/);
+});

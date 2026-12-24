@@ -541,7 +541,7 @@
               "unprompted",
               "automated-test"
             ],
-            "description": "Optional, with suggest: how you came to suggest it, as you understand it. Recorded as declared, never verified."
+            "description": "Only with suggest: true (refused on a voice record, an answer or Open Work: there, omit origin and give participation.initiated_by instead). How you came to suggest it, as you understand it. Recorded as declared, never verified."
           },
           "publication": {
             "type": "object",
